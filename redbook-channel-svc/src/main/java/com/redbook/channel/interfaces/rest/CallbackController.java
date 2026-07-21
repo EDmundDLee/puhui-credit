@@ -2,7 +2,11 @@ package com.redbook.channel.interfaces.rest;
 
 import com.redbook.channel.domain.ChannelAdapter;
 import com.redbook.channel.domain.ChannelCallbackLog;
+import com.redbook.channel.domain.ChannelConfig;
+import com.redbook.channel.infrastructure.config.AdapterResolver;
+import com.redbook.channel.infrastructure.config.ChannelConfigService;
 import com.redbook.channel.infrastructure.mapper.ChannelCallbackLogMapper;
+import com.redbook.channel.infrastructure.mapper.ChannelConfigMapper;
 import com.redbook.channel.infrastructure.mq.RabbitMQConfig;
 import com.redbook.common.event.ChannelCallbackEvent;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,14 +26,20 @@ public class CallbackController {
 
     private static final Logger log = LoggerFactory.getLogger(CallbackController.class);
 
-    private final Map<String, ChannelAdapter> adapters;
+    private final AdapterResolver adapterResolver;
+    private final ChannelConfigService configService;
+    private final ChannelConfigMapper configMapper;
     private final ChannelCallbackLogMapper callbackLogMapper;
     private final RabbitTemplate rabbitTemplate;
 
-    public CallbackController(Map<String, ChannelAdapter> adapters,
+    public CallbackController(AdapterResolver adapterResolver,
+                               ChannelConfigService configService,
+                               ChannelConfigMapper configMapper,
                                ChannelCallbackLogMapper callbackLogMapper,
                                RabbitTemplate rabbitTemplate) {
-        this.adapters = adapters;
+        this.adapterResolver = adapterResolver;
+        this.configService = configService;
+        this.configMapper = configMapper;
         this.callbackLogMapper = callbackLogMapper;
         this.rabbitTemplate = rabbitTemplate;
     }
@@ -43,14 +53,27 @@ public class CallbackController {
         try {
             String body = readBody(request);
 
-            // 根据 bankCode 查找适配器
-            ChannelAdapter adapter = adapters.values().stream()
-                    .filter(a -> a.getBankCode().equalsIgnoreCase(bankCode))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException("Unknown bank code: " + bankCode));
+            // 从 DB 获取渠道 ID 和配置
+            ChannelConfig channelConfig = configMapper.selectOne(
+                    new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ChannelConfig>()
+                            .eq(ChannelConfig::getBankCode, bankCode)
+                            .eq(ChannelConfig::getStatus, 1));
+            if (channelConfig == null) {
+                log.error("Unknown bank code: {}", bankCode);
+                return "FAIL";
+            }
+
+            // 查找适配器
+            ChannelAdapter adapter = adapterResolver.resolve(channelConfig.getId());
+
+            // 从 DB 配置读取签名头名称（不再硬编码 "X-Sign"）
+            com.redbook.channel.infrastructure.config.ChannelApiConfig apiConfig =
+                    configService.getByBankCode(bankCode);
+            String signHeaderName = apiConfig.getCallback() != null
+                    ? apiConfig.getCallback().getSignHeaderName() : "X-Sign";
+            String sign = request.getHeader(signHeaderName);
 
             // 验签
-            String sign = request.getHeader("X-Sign");
             boolean verified = adapter.verifySignature(body, sign);
 
             // 解析业务数据
@@ -58,11 +81,11 @@ public class CallbackController {
 
             long orderId = Long.parseLong(result.getOrDefault("orderId", "0"));
 
-            // 记录回调日志
+            // 记录回调日志（channelId 从 DB 获取）
             ChannelCallbackLog cbLog = new ChannelCallbackLog();
             cbLog.setOrderId(orderId);
             cbLog.setOrderNo(result.get("orderNo"));
-            cbLog.setChannelId(1L); // TODO: 从 bankCode 映射 channelId
+            cbLog.setChannelId(channelConfig.getId());
             cbLog.setAction(action);
             cbLog.setRequestBody(body);
             cbLog.setSignStatus(verified ? 1 : 2);

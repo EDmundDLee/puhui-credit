@@ -13,10 +13,55 @@ CREATE TABLE IF NOT EXISTS t_channel_config (
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 初始化中国银行渠道
+-- 初始化中国银行渠道（config_json 包含完整的 API 参数，零硬编码）
 INSERT INTO t_channel_config (bank_code, bank_name, status, priority, adapter_class, config_json)
 VALUES ('BOC', '中国银行', 1, 0, 'com.redbook.channel.adapter.BOCAdapter',
-        '{"apiBaseUrl":"https://boc.example.com","appId":"redbook-app","encryptType":"RSA"}');
+        '{
+          "apiBaseUrl": "https://boc.example.com",
+          "appId": "redbook-app",
+          "merchantNo": "M123456",
+          "signType": "RSA",
+          "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...",
+          "privateKey": "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQ...",
+          "actions": {
+            "CREDIT": {
+              "path": "/h5/credit/apply",
+              "method": "GET",
+              "paramMapping": {
+                "productId": "prodId",
+                "amount": "applyAmt"
+              }
+            },
+            "ACCOUNT": {
+              "path": "/h5/account/open",
+              "method": "GET",
+              "paramMapping": {}
+            },
+            "BANKSIGN": {
+              "path": "/h5/contract/sign",
+              "method": "GET",
+              "paramMapping": {}
+            },
+            "DRAW": {
+              "path": "/h5/loan/drawdown",
+              "method": "GET",
+              "paramMapping": {}
+            },
+            "REPAY": {
+              "path": "/h5/loan/repay",
+              "method": "GET",
+              "paramMapping": {}
+            }
+          },
+          "callback": {
+            "signHeaderName": "X-Sign",
+            "responseFields": {
+              "outOrderNo": "orderNo",
+              "outOrderId": "orderId",
+              "resultCode": "result"
+            }
+          }
+        }');
 
 CREATE TABLE IF NOT EXISTS t_channel_route_rule (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
