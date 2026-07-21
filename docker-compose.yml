@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: redbook-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./redbook-order-svc/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-order.sql
+      - ./redbook-channel-svc/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/02-channel.sql
+    command: --default-authentication-plugin=mysql_native_password
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: redbook-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  consul:
+    image: consul:1.15
+    container_name: redbook-consul
+    ports:
+      - "8500:8500"
+      - "8600:8600"
+    command: agent -dev -client=0.0.0.0
