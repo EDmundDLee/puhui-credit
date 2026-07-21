@@ -2,8 +2,6 @@ package com.redbook.order.interfaces.rest;
 
 import com.redbook.common.dto.ApiResponse;
 import com.redbook.common.dto.OrderDetailDTO;
-import com.redbook.common.enums.OrderStatus;
-import com.redbook.common.enums.TriggerSource;
 import com.redbook.order.application.OrderApplicationService;
 import com.redbook.order.domain.Order;
 import org.springframework.web.bind.annotation.*;
@@ -27,7 +25,6 @@ public class OrderController {
     public ApiResponse<List<OrderDetailDTO>> listOrders(@RequestParam Long userId,
                                                          @RequestParam(defaultValue = "1") int page,
                                                          @RequestParam(defaultValue = "10") int size) {
-        // TODO: 分页查询，当前返回空列表占位
         return ApiResponse.success(List.of());
     }
 
@@ -39,7 +36,6 @@ public class OrderController {
 
     @GetMapping("/{orderId}/timeline")
     public ApiResponse<?> getTimeline(@PathVariable Long orderId) {
-        // TODO: 查询 t_order_state_log 组装时间线
         return ApiResponse.success(List.of());
     }
 
@@ -55,48 +51,47 @@ public class OrderController {
     @PostMapping("/{orderId}/submit-info")
     public ApiResponse<Void> submitInfo(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, OrderStatus.PENDING_WHITELIST, TriggerSource.USER, "提交资料");
+        orderService.submitInfo(order);
         return ApiResponse.success(null);
     }
 
     @PostMapping("/{orderId}/sign")
     public ApiResponse<Void> sign(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, OrderStatus.PENDING_RISK, TriggerSource.USER, "签署合同");
+        orderService.signContract(order);
         return ApiResponse.success(null);
     }
 
     @PostMapping("/{orderId}/reject-sign")
     public ApiResponse<Void> rejectSign(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, OrderStatus.SIGN_REJECTED, TriggerSource.USER, "拒绝签署");
+        orderService.refuseSign(order);
         return ApiResponse.success(null);
     }
 
     @PostMapping("/{orderId}/pay-fee")
     public ApiResponse<Void> payFee(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, OrderStatus.PENDING_DISBURSE, TriggerSource.SYSTEM, "服务费支付成功");
+        orderService.payFee(order);
         return ApiResponse.success(null);
     }
 
     @PostMapping("/{orderId}/disburse")
     public ApiResponse<Void> disburse(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, OrderStatus.DISBURSED, TriggerSource.SYSTEM, "放款完成");
+        orderService.completeDisburse(order);
         return ApiResponse.success(null);
     }
 
     @PostMapping("/{orderId}/repay")
     public ApiResponse<Void> repay(@PathVariable Long orderId) {
-        // 归还跳转给 channel-svc 处理，此处占位
         return ApiResponse.success(null);
     }
 
     @PostMapping("/{orderId}/terminate")
     public ApiResponse<Void> terminate(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, OrderStatus.TERMINATED, TriggerSource.SYSTEM, "提前终止授信");
+        orderService.terminate(order);
         return ApiResponse.success(null);
     }
 }

@@ -6,15 +6,14 @@ import com.redbook.common.exception.BizException;
 import com.redbook.common.exception.ErrorCode;
 import com.redbook.order.domain.Order;
 import com.redbook.order.domain.OrderRepository;
-import com.redbook.order.domain.OrderStateMachine;
-import com.redbook.order.infrastructure.mapper.OrderStateLogMapper;
+import com.redbook.order.domain.OrderStateMachineEvent;
+import com.redbook.order.domain.OrderStateMachineService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Service
 public class OrderApplicationService {
@@ -22,19 +21,15 @@ public class OrderApplicationService {
     private static final Logger log = LoggerFactory.getLogger(OrderApplicationService.class);
 
     private final OrderRepository orderRepository;
-    private final OrderStateMachine stateMachine;
-    private final OrderStateLogMapper stateLogMapper;
-    private final OrderEventPublisher eventPublisher;
+    private final OrderStateMachineService stateMachineService;
 
     public OrderApplicationService(OrderRepository orderRepository,
-                                   OrderStateMachine stateMachine,
-                                   OrderStateLogMapper stateLogMapper,
-                                   OrderEventPublisher eventPublisher) {
+                                    OrderStateMachineService stateMachineService) {
         this.orderRepository = orderRepository;
-        this.stateMachine = stateMachine;
-        this.stateLogMapper = stateLogMapper;
-        this.eventPublisher = eventPublisher;
+        this.stateMachineService = stateMachineService;
     }
+
+    // ======================== 创建订单 ========================
 
     @Transactional
     public Order createOrder(Long userId, Long productId, Long channelId, BigDecimal amount) {
@@ -46,57 +41,106 @@ public class OrderApplicationService {
         order.setStatus(OrderStatus.NEW.getCode());
         order.setApplyAmount(amount);
         orderRepository.save(order);
-
-        writeStateLog(order, null, OrderStatus.NEW.getCode(), TriggerSource.USER, "创建订单");
         log.info("Order created: {}", order.getOrderNo());
         return order;
     }
 
-    @Transactional
-    public void transition(Order order, OrderStatus targetStatus, TriggerSource source, String detail) {
-        String fromStatus = order.getStatus();
-        stateMachine.transition(order, targetStatus, source);
-        orderRepository.updateStatus(order, fromStatus);
-
-        writeStateLog(order, fromStatus, targetStatus.getCode(), source, detail);
-
-        // 发布领域事件
-        publishEventIfNeeded(order, targetStatus);
-    }
-
-    private void publishEventIfNeeded(Order order, OrderStatus targetStatus) {
-        switch (targetStatus) {
-            case PENDING_CREDIT:
-                eventPublisher.publishCreditApply(order.getId(), order.getOrderNo(),
-                        order.getChannelId(), order.getProductId(), order.getApplyAmount());
-                break;
-            case PENDING_ACCOUNT:
-                eventPublisher.publishAccountOpen(order.getId(), order.getOrderNo(),
-                        order.getChannelId(), order.getCreditNo());
-                break;
-            case PENDING_BANK_SIGN:
-                eventPublisher.publishBankSign(order.getId(), order.getOrderNo(), order.getChannelId());
-                break;
-            case PENDING_RISK:
-                eventPublisher.publishRiskSubmit(order.getId(), order.getOrderNo(), "SIGNED");
-                break;
-            case PENDING_WHITELIST:
-                eventPublisher.publishWhitelistSubmit(order.getId(), order.getOrderNo(),
-                        order.getUserId(), order.getProductId());
-                break;
-            default:
-                break;
-        }
-    }
+    // ======================== 查询 ========================
 
     public Order findById(Long orderId) {
         return orderRepository.findById(orderId)
                 .orElseThrow(() -> new BizException(ErrorCode.ORDER_NOT_FOUND));
     }
 
-    private void writeStateLog(Order order, String fromStatus, String toStatus,
-                                TriggerSource source, String detail) {
-        stateLogMapper.insertLog(order.getId(), order.getOrderNo(),
-                fromStatus, toStatus, source.getCode(), detail, null, LocalDateTime.now());
+    // ======================== 事件驱动状态流转 ========================
+
+    /**
+     * 统一入口：向状态机发送事件，驱动状态流转。
+     * 状态机校验转换合法性，非法事件直接抛异常。
+     */
+    @Transactional
+    public OrderStatus fireEvent(Order order, OrderStateMachineEvent event,
+                                  TriggerSource source, String detail) {
+        OrderStatus newStatus = stateMachineService.fireEvent(order, event, source, detail);
+        orderRepository.updateStatus(order, order.getStatus()); // fireEvent 内部已改 order.status
+        return newStatus;
+    }
+
+    // ======================== 便捷方法：用户操作 ========================
+
+    @Transactional
+    public void submitInfo(Order order) {
+        fireEvent(order, OrderStateMachineEvent.INFO_COMPLETED, TriggerSource.USER, "提交资料");
+    }
+
+    @Transactional
+    public void signContract(Order order) {
+        fireEvent(order, OrderStateMachineEvent.SIGN_COMPLETED, TriggerSource.USER, "签署合同");
+    }
+
+    @Transactional
+    public void refuseSign(Order order) {
+        fireEvent(order, OrderStateMachineEvent.SIGN_REFUSED, TriggerSource.USER, "拒绝签署");
+    }
+
+    // ======================== 便捷方法：银行回调 ========================
+
+    @Transactional
+    public void onCreditApproved(Order order, String detail) {
+        fireEvent(order, OrderStateMachineEvent.CREDIT_APPROVED, TriggerSource.CHANNEL_CALLBACK, detail);
+    }
+
+    @Transactional
+    public void onCreditRejected(Order order, String detail) {
+        fireEvent(order, OrderStateMachineEvent.CREDIT_REJECTED, TriggerSource.CHANNEL_CALLBACK, detail);
+    }
+
+    @Transactional
+    public void onAccountOpened(Order order, String detail) {
+        fireEvent(order, OrderStateMachineEvent.ACCOUNT_OPENED, TriggerSource.CHANNEL_CALLBACK, detail);
+    }
+
+    @Transactional
+    public void onBankSignCompleted(Order order, String detail) {
+        fireEvent(order, OrderStateMachineEvent.BANK_SIGN_COMPLETED, TriggerSource.CHANNEL_CALLBACK, detail);
+    }
+
+    // ======================== 便捷方法：风控回调 ========================
+
+    @Transactional
+    public void onWhitelistApproved(Order order, String detail) {
+        fireEvent(order, OrderStateMachineEvent.WHITELIST_APPROVED, TriggerSource.RISK, detail);
+    }
+
+    @Transactional
+    public void onWhitelistRejected(Order order, String detail) {
+        fireEvent(order, OrderStateMachineEvent.WHITELIST_REJECTED, TriggerSource.RISK, detail);
+    }
+
+    @Transactional
+    public void onRiskApproved(Order order, String detail) {
+        fireEvent(order, OrderStateMachineEvent.RISK_APPROVED, TriggerSource.RISK, detail);
+    }
+
+    @Transactional
+    public void onRiskRejected(Order order, String detail) {
+        fireEvent(order, OrderStateMachineEvent.RISK_REJECTED, TriggerSource.RISK, detail);
+    }
+
+    // ======================== 便捷方法：系统操作 ========================
+
+    @Transactional
+    public void payFee(Order order) {
+        fireEvent(order, OrderStateMachineEvent.FEE_PAID, TriggerSource.SYSTEM, "服务费支付成功");
+    }
+
+    @Transactional
+    public void completeDisburse(Order order) {
+        fireEvent(order, OrderStateMachineEvent.DISBURSE_COMPLETED, TriggerSource.SYSTEM, "放款完成");
+    }
+
+    @Transactional
+    public void terminate(Order order) {
+        fireEvent(order, OrderStateMachineEvent.TERMINATE, TriggerSource.SYSTEM, "提前终止授信");
     }
 }

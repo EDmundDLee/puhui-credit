@@ -1,7 +1,5 @@
 package com.redbook.order.infrastructure.mq;
 
-import com.redbook.common.enums.OrderStatus;
-import com.redbook.common.enums.TriggerSource;
 import com.redbook.common.event.ChannelCallbackEvent;
 import com.redbook.common.event.RiskDecisionEvent;
 import com.redbook.order.application.OrderApplicationService;
@@ -18,21 +16,20 @@ public class ChannelCallbackConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(ChannelCallbackConsumer.class);
 
-    private final OrderApplicationService orderApplicationService;
+    private final OrderApplicationService orderService;
     private final OrderRepository orderRepository;
     private final OrderEventDedupMapper dedupMapper;
 
-    public ChannelCallbackConsumer(OrderApplicationService orderApplicationService,
+    public ChannelCallbackConsumer(OrderApplicationService orderService,
                                    OrderRepository orderRepository,
                                    OrderEventDedupMapper dedupMapper) {
-        this.orderApplicationService = orderApplicationService;
+        this.orderService = orderService;
         this.orderRepository = orderRepository;
         this.dedupMapper = dedupMapper;
     }
 
     @RabbitListener(queues = RabbitMQConfig.ORDER_QUEUE)
     public void onChannelCallback(ChannelCallbackEvent event) {
-        // 幂等去重
         String eventKey = event.getOrderId() + "_" + event.getRoutingKey();
         int inserted = dedupMapper.insertIgnore(event.getOrderId(), eventKey);
         if (inserted == 0) {
@@ -43,17 +40,22 @@ public class ChannelCallbackConsumer {
         Order order = orderRepository.findById(event.getOrderId())
                 .orElseThrow(() -> new RuntimeException("Order not found: " + event.getOrderId()));
 
-        // 根据银行回调结果映射状态
-        OrderStatus targetStatus = switch (event.getAction().toUpperCase()) {
-            case "CREDIT" -> "PASS".equals(event.getResult())
-                    ? OrderStatus.PENDING_ACCOUNT : OrderStatus.CREDIT_REJECTED;
-            case "ACCOUNT" -> OrderStatus.PENDING_SIGN;
-            case "BANKSIGN" -> OrderStatus.PENDING_PAYMENT;
+        // 事件驱动：根据银行回调 action+result 发送对应状态机事件
+        switch (event.getAction().toUpperCase()) {
+            case "CREDIT" -> {
+                if ("PASS".equals(event.getResult())) {
+                    orderService.onCreditApproved(order, event.getChannelData());
+                } else {
+                    orderService.onCreditRejected(order, event.getChannelData());
+                }
+            }
+            case "ACCOUNT" -> orderService.onAccountOpened(order, event.getChannelData());
+            case "BANKSIGN" -> orderService.onBankSignCompleted(order, event.getChannelData());
             default -> throw new IllegalArgumentException("Unknown action: " + event.getAction());
-        };
+        }
 
-        orderApplicationService.transition(order, targetStatus, TriggerSource.CHANNEL_CALLBACK, event.getChannelData());
-        log.info("Callback processed: orderId={}, action={}, result={}", event.getOrderId(), event.getAction(), event.getResult());
+        log.info("Callback processed: orderId={}, action={}, result={}",
+                event.getOrderId(), event.getAction(), event.getResult());
     }
 
     @RabbitListener(queues = RabbitMQConfig.ORDER_QUEUE)
@@ -68,19 +70,21 @@ public class ChannelCallbackConsumer {
         Order order = orderRepository.findById(event.getOrderId())
                 .orElseThrow(() -> new RuntimeException("Order not found: " + event.getOrderId()));
 
-        OrderStatus targetStatus = "PASS".equals(event.getResult())
-                ? switch (event.getType().toUpperCase()) {
-                    case "WHITELIST" -> OrderStatus.PENDING_CREDIT;
-                    case "RISK" -> OrderStatus.PENDING_FINAL;
-                    default -> throw new IllegalArgumentException("Unknown decision type: " + event.getType());
-                }
-                : switch (event.getType().toUpperCase()) {
-                    case "WHITELIST" -> OrderStatus.WHITELIST_REJECTED;
-                    case "RISK" -> OrderStatus.SIGN_REJECTED;
-                    default -> throw new IllegalArgumentException("Unknown decision type: " + event.getType());
-                };
+        // 事件驱动：根据风控类型+结果发送对应状态机事件
+        boolean passed = "PASS".equals(event.getResult());
+        switch (event.getType().toUpperCase()) {
+            case "WHITELIST" -> {
+                if (passed) orderService.onWhitelistApproved(order, event.getReason());
+                else orderService.onWhitelistRejected(order, event.getReason());
+            }
+            case "RISK" -> {
+                if (passed) orderService.onRiskApproved(order, event.getReason());
+                else orderService.onRiskRejected(order, event.getReason());
+            }
+            default -> throw new IllegalArgumentException("Unknown decision type: " + event.getType());
+        }
 
-        orderApplicationService.transition(order, targetStatus, TriggerSource.RISK, event.getReason());
-        log.info("Risk decision processed: orderId={}, type={}, result={}", event.getOrderId(), event.getType(), event.getResult());
+        log.info("Risk decision processed: orderId={}, type={}, result={}",
+                event.getOrderId(), event.getType(), event.getResult());
     }
 }
