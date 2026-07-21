@@ -5,17 +5,17 @@
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.redbook</groupId>
-    <artifactId>redbook</artifactId>
+    <groupId>com.puhui</groupId>
+    <artifactId>puhui-credit</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>redbook</name>
+    <name>puhui-credit</name>
     <description>普惠金融信贷系统</description>
 
     <modules>
-        <module>redbook-common</module>
-        <module>redbook-order-svc</module>
-        <module>redbook-channel-svc</module>
+        <module>puhui-credit-common</module>
+        <module>puhui-credit-order-svc</module>
+        <module>puhui-credit-channel-svc</module>
     </modules>
 
     <properties>
@@ -62,8 +62,8 @@
                 <version>${caffeine.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.redbook</groupId>
-                <artifactId>redbook-common</artifactId>
+                <groupId>com.puhui</groupId>
+                <artifactId>puhui-credit-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

@@ -23,11 +23,11 @@
 ## 文件结构
 
 ```
-redbook/
+puhui-credit/
 ├── pom.xml                                    # 父 POM，管理依赖版本和子模块
-├── redbook-common/                            # 共享模块
+├── puhui-credit-common/                            # 共享模块
 │   ├── pom.xml
-│   └── src/main/java/com/redbook/common/
+│   └── src/main/java/com/puhui-credit/common/
 │       ├── enums/
 │       │   ├── OrderStatus.java               # 订单状态枚举（12 主 + 5 终）
 │       │   ├── TriggerSource.java             # 状态触发源枚举
@@ -50,10 +50,10 @@ redbook/
 │       └── exception/
 │           ├── BizException.java              # 业务异常
 │           └── ErrorCode.java                 # 错误码枚举
-├── redbook-order-svc/                         # 订单服务
+├── puhui-credit-order-svc/                         # 订单服务
 │   ├── pom.xml
 │   └── src/main/
-│       ├── java/com/redbook/order/
+│       ├── java/com/puhui-credit/order/
 │       │   ├── OrderApplication.java          # Spring Boot 启动类
 │       │   ├── domain/
 │       │   │   ├── Order.java                 # 订单聚合根
@@ -82,10 +82,10 @@ redbook/
 │           ├── application.yml
 │           └── db/
 │               └── schema.sql                     # order_db DDL
-├── redbook-channel-svc/                       # 三方接口服务
+├── puhui-credit-channel-svc/                       # 三方接口服务
 │   ├── pom.xml
 │   └── src/main/
-│       ├── java/com/redbook/channel/
+│       ├── java/com/puhui-credit/channel/
 │       │   ├── ChannelApplication.java        # Spring Boot 启动类
 │       │   ├── domain/
 │       │   │   ├── ChannelConfig.java          # 渠道配置实体
@@ -115,10 +115,10 @@ redbook/
 │           ├── application.yml
 │           └── db/
 │               └── schema.sql                     # channel_db DDL
-├── redbook-risk-svc/                          # 风控服务（骨架）
+├── puhui-credit-risk-svc/                          # 风控服务（骨架）
 │   ├── pom.xml
 │   └── src/main/
-│       ├── java/com/redbook/risk/
+│       ├── java/com/puhui-credit/risk/
 │       │   ├── RiskApplication.java
 │       │   ├── domain/
 │       │   │   └── RiskDecision.java
@@ -141,10 +141,10 @@ redbook/
 
 **Files:**
 - Create: `pom.xml`
-- Create: `redbook-common/pom.xml`
-- Create: `redbook-order-svc/pom.xml`
-- Create: `redbook-channel-svc/pom.xml`
-- Create: `redbook-risk-svc/pom.xml`
+- Create: `puhui-credit-common/pom.xml`
+- Create: `puhui-credit-order-svc/pom.xml`
+- Create: `puhui-credit-channel-svc/pom.xml`
+- Create: `puhui-credit-risk-svc/pom.xml`
 
 **Interfaces:**
 - Produces: 父 POM 定义版本号、依赖管理；子模块声明依赖
@@ -161,18 +161,18 @@ redbook/
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.redbook</groupId>
-    <artifactId>redbook</artifactId>
+    <groupId>com.puhui</groupId>
+    <artifactId>puhui-credit</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>redbook</name>
+    <name>puhui-credit</name>
     <description>普惠金融信贷系统</description>
 
     <modules>
-        <module>redbook-common</module>
-        <module>redbook-order-svc</module>
-        <module>redbook-channel-svc</module>
-        <module>redbook-risk-svc</module>
+        <module>puhui-credit-common</module>
+        <module>puhui-credit-order-svc</module>
+        <module>puhui-credit-channel-svc</module>
+        <module>puhui-credit-risk-svc</module>
     </modules>
 
     <properties>
@@ -216,8 +216,8 @@ redbook/
                 <version>${caffeine.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.redbook</groupId>
-                <artifactId>redbook-common</artifactId>
+                <groupId>com.puhui</groupId>
+                <artifactId>puhui-credit-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>
@@ -237,7 +237,7 @@ redbook/
 
 - [ ] **Step 2: 创建子模块 POM（4 个）**
 
-`redbook-common/pom.xml`:
+`puhui-credit-common/pom.xml`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -247,12 +247,12 @@ redbook/
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.redbook</groupId>
-        <artifactId>redbook</artifactId>
+        <groupId>com.puhui</groupId>
+        <artifactId>puhui-credit</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
-    <artifactId>redbook-common</artifactId>
-    <name>redbook-common</name>
+    <artifactId>puhui-credit-common</artifactId>
+    <name>puhui-credit-common</name>
 
     <dependencies>
         <dependency>
@@ -271,7 +271,7 @@ redbook/
 </project>
 ```
 
-`redbook-order-svc/pom.xml`:
+`puhui-credit-order-svc/pom.xml`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -281,17 +281,17 @@ redbook/
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.redbook</groupId>
-        <artifactId>redbook</artifactId>
+        <groupId>com.puhui</groupId>
+        <artifactId>puhui-credit</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
-    <artifactId>redbook-order-svc</artifactId>
-    <name>redbook-order-svc</name>
+    <artifactId>puhui-credit-order-svc</artifactId>
+    <name>puhui-credit-order-svc</name>
 
     <dependencies>
         <dependency>
-            <groupId>com.redbook</groupId>
-            <artifactId>redbook-common</artifactId>
+            <groupId>com.puhui</groupId>
+            <artifactId>puhui-credit-common</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -334,7 +334,7 @@ redbook/
 </project>
 ```
 
-`redbook-channel-svc/pom.xml`:
+`puhui-credit-channel-svc/pom.xml`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -344,17 +344,17 @@ redbook/
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.redbook</groupId>
-        <artifactId>redbook</artifactId>
+        <groupId>com.puhui</groupId>
+        <artifactId>puhui-credit</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
-    <artifactId>redbook-channel-svc</artifactId>
-    <name>redbook-channel-svc</name>
+    <artifactId>puhui-credit-channel-svc</artifactId>
+    <name>puhui-credit-channel-svc</name>
 
     <dependencies>
         <dependency>
-            <groupId>com.redbook</groupId>
-            <artifactId>redbook-common</artifactId>
+            <groupId>com.puhui</groupId>
+            <artifactId>puhui-credit-common</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -389,7 +389,7 @@ redbook/
 </project>
 ```
 
-`redbook-risk-svc/pom.xml`:
+`puhui-credit-risk-svc/pom.xml`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -399,17 +399,17 @@ redbook/
          https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.redbook</groupId>
-        <artifactId>redbook</artifactId>
+        <groupId>com.puhui</groupId>
+        <artifactId>puhui-credit</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
-    <artifactId>redbook-risk-svc</artifactId>
-    <name>redbook-risk-svc</name>
+    <artifactId>puhui-credit-risk-svc</artifactId>
+    <name>puhui-credit-risk-svc</name>
 
     <dependencies>
         <dependency>
-            <groupId>com.redbook</groupId>
-            <artifactId>redbook-common</artifactId>
+            <groupId>com.puhui</groupId>
+            <artifactId>puhui-credit-common</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -447,7 +447,7 @@ redbook/
 - [ ] **Step 3: 验证 Maven 编译**
 
 ```bash
-mvn clean compile -pl redbook-common
+mvn clean compile -pl puhui-credit-common
 ```
 
 Expected: BUILD SUCCESS
@@ -455,7 +455,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 4: Commit**
 
 ```bash
-git add pom.xml redbook-common/pom.xml redbook-order-svc/pom.xml redbook-channel-svc/pom.xml redbook-risk-svc/pom.xml
+git add pom.xml puhui-credit-common/pom.xml puhui-credit-order-svc/pom.xml puhui-credit-channel-svc/pom.xml puhui-credit-risk-svc/pom.xml
 git commit -m "chore: Maven 多模块项目脚手架"
 ```
 
@@ -464,37 +464,37 @@ git commit -m "chore: Maven 多模块项目脚手架"
 ### Task 2: 公共模块 — 枚举和事件定义
 
 **Files:**
-- Create: `redbook-common/src/main/java/com/redbook/common/enums/OrderStatus.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/enums/TriggerSource.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/enums/ChannelAction.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/enums/DecisionType.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/enums/DecisionResult.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/dto/ApiResponse.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/dto/OrderDetailDTO.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/dto/AvailableActionDTO.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/dto/TimelineEntryDTO.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/dto/RouteMatchRequest.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/event/OrderEvent.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/event/CreditApplyEvent.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/event/AccountOpenEvent.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/event/BankSignEvent.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/event/ChannelCallbackEvent.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/event/ChannelConfigChangedEvent.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/event/WhitelistSubmitEvent.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/event/RiskSubmitEvent.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/event/RiskDecisionEvent.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/exception/BizException.java`
-- Create: `redbook-common/src/main/java/com/redbook/common/exception/ErrorCode.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/enums/OrderStatus.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/enums/TriggerSource.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/enums/ChannelAction.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/enums/DecisionType.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/enums/DecisionResult.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/dto/ApiResponse.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/dto/OrderDetailDTO.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/dto/AvailableActionDTO.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/dto/TimelineEntryDTO.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/dto/RouteMatchRequest.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/event/OrderEvent.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/event/CreditApplyEvent.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/event/AccountOpenEvent.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/event/BankSignEvent.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/event/ChannelCallbackEvent.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/event/ChannelConfigChangedEvent.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/event/WhitelistSubmitEvent.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/event/RiskSubmitEvent.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/event/RiskDecisionEvent.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/exception/BizException.java`
+- Create: `puhui-credit-common/src/main/java/com/puhui-credit/common/exception/ErrorCode.java`
 
 **Interfaces:**
 - Produces: `OrderStatus` 枚举（12 主状态 + 5 终态）、`TriggerSource` 枚举（USER/CHANNEL_CALLBACK/RISK/SYSTEM）、`ChannelAction` 枚举（CREDIT/ACCOUNT/BANKSIGN/DRAW/REPAY）、事件类（order-svc 和 channel-svc 共用）、DTO 类、统一响应和异常类
 
 - [ ] **Step 1: 创建 OrderStatus 枚举**
 
-`redbook-common/src/main/java/com/redbook/common/enums/OrderStatus.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/enums/OrderStatus.java`:
 
 ```java
-package com.redbook.common.enums;
+package com.puhui.common.enums;
 
 public enum OrderStatus {
 
@@ -544,10 +544,10 @@ public enum OrderStatus {
 
 - [ ] **Step 2: 创建 TriggerSource 枚举**
 
-`redbook-common/src/main/java/com/redbook/common/enums/TriggerSource.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/enums/TriggerSource.java`:
 
 ```java
-package com.redbook.common.enums;
+package com.puhui.common.enums;
 
 public enum TriggerSource {
     USER("USER", "用户操作"),
@@ -566,10 +566,10 @@ public enum TriggerSource {
 
 - [ ] **Step 3: 创建 ChannelAction 枚举**
 
-`redbook-common/src/main/java/com/redbook/common/enums/ChannelAction.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/enums/ChannelAction.java`:
 
 ```java
-package com.redbook.common.enums;
+package com.puhui.common.enums;
 
 public enum ChannelAction {
     CREDIT("CREDIT", "申请授信"),
@@ -589,10 +589,10 @@ public enum ChannelAction {
 
 - [ ] **Step 4: 创建 DecisionType 和 DecisionResult 枚举**
 
-`redbook-common/src/main/java/com/redbook/common/enums/DecisionType.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/enums/DecisionType.java`:
 
 ```java
-package com.redbook.common.enums;
+package com.puhui.common.enums;
 
 public enum DecisionType {
     WHITELIST("WHITELIST", "白名单审批"),
@@ -608,10 +608,10 @@ public enum DecisionType {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/enums/DecisionResult.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/enums/DecisionResult.java`:
 
 ```java
-package com.redbook.common.enums;
+package com.puhui.common.enums;
 
 public enum DecisionResult {
     PASS("PASS", "通过"),
@@ -628,10 +628,10 @@ public enum DecisionResult {
 
 - [ ] **Step 5: 创建统一响应类 ApiResponse**
 
-`redbook-common/src/main/java/com/redbook/common/dto/ApiResponse.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/dto/ApiResponse.java`:
 
 ```java
-package com.redbook.common.dto;
+package com.puhui.common.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -663,10 +663,10 @@ public class ApiResponse<T> {
 
 - [ ] **Step 6: 创建 DTO 类**
 
-`redbook-common/src/main/java/com/redbook/common/dto/AvailableActionDTO.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/dto/AvailableActionDTO.java`:
 
 ```java
-package com.redbook.common.dto;
+package com.puhui.common.dto;
 
 public class AvailableActionDTO {
     private String action;
@@ -690,10 +690,10 @@ public class AvailableActionDTO {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/dto/TimelineEntryDTO.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/dto/TimelineEntryDTO.java`:
 
 ```java
-package com.redbook.common.dto;
+package com.puhui.common.dto;
 
 import java.time.LocalDateTime;
 
@@ -719,10 +719,10 @@ public class TimelineEntryDTO {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/dto/OrderDetailDTO.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/dto/OrderDetailDTO.java`:
 
 ```java
-package com.redbook.common.dto;
+package com.puhui.common.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -764,10 +764,10 @@ public class OrderDetailDTO {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/dto/RouteMatchRequest.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/dto/RouteMatchRequest.java`:
 
 ```java
-package com.redbook.common.dto;
+package com.puhui.common.dto;
 
 import java.math.BigDecimal;
 
@@ -792,10 +792,10 @@ public class RouteMatchRequest {
 
 - [ ] **Step 7: 创建事件类**
 
-`redbook-common/src/main/java/com/redbook/common/event/OrderEvent.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/event/OrderEvent.java`:
 
 ```java
-package com.redbook.common.event;
+package com.puhui.common.event;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -823,10 +823,10 @@ public abstract class OrderEvent implements Serializable {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/event/CreditApplyEvent.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/event/CreditApplyEvent.java`:
 
 ```java
-package com.redbook.common.event;
+package com.puhui.common.event;
 
 import java.math.BigDecimal;
 
@@ -847,10 +847,10 @@ public class CreditApplyEvent extends OrderEvent {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/event/AccountOpenEvent.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/event/AccountOpenEvent.java`:
 
 ```java
-package com.redbook.common.event;
+package com.puhui.common.event;
 
 public class AccountOpenEvent extends OrderEvent {
     private Long channelId;
@@ -866,10 +866,10 @@ public class AccountOpenEvent extends OrderEvent {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/event/BankSignEvent.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/event/BankSignEvent.java`:
 
 ```java
-package com.redbook.common.event;
+package com.puhui.common.event;
 
 public class BankSignEvent extends OrderEvent {
     private Long channelId;
@@ -882,10 +882,10 @@ public class BankSignEvent extends OrderEvent {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/event/ChannelCallbackEvent.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/event/ChannelCallbackEvent.java`:
 
 ```java
-package com.redbook.common.event;
+package com.puhui.common.event;
 
 public class ChannelCallbackEvent extends OrderEvent {
     private String action;
@@ -904,10 +904,10 @@ public class ChannelCallbackEvent extends OrderEvent {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/event/ChannelConfigChangedEvent.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/event/ChannelConfigChangedEvent.java`:
 
 ```java
-package com.redbook.common.event;
+package com.puhui.common.event;
 
 import java.io.Serializable;
 import java.util.List;
@@ -924,10 +924,10 @@ public class ChannelConfigChangedEvent implements Serializable {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/event/WhitelistSubmitEvent.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/event/WhitelistSubmitEvent.java`:
 
 ```java
-package com.redbook.common.event;
+package com.puhui.common.event;
 
 public class WhitelistSubmitEvent extends OrderEvent {
     private Long userId;
@@ -943,10 +943,10 @@ public class WhitelistSubmitEvent extends OrderEvent {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/event/RiskSubmitEvent.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/event/RiskSubmitEvent.java`:
 
 ```java
-package com.redbook.common.event;
+package com.puhui.common.event;
 
 public class RiskSubmitEvent extends OrderEvent {
     private String signResult;
@@ -959,10 +959,10 @@ public class RiskSubmitEvent extends OrderEvent {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/event/RiskDecisionEvent.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/event/RiskDecisionEvent.java`:
 
 ```java
-package com.redbook.common.event;
+package com.puhui.common.event;
 
 import java.io.Serializable;
 
@@ -992,10 +992,10 @@ public class RiskDecisionEvent implements Serializable {
 
 - [ ] **Step 8: 创建异常类**
 
-`redbook-common/src/main/java/com/redbook/common/exception/ErrorCode.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/exception/ErrorCode.java`:
 
 ```java
-package com.redbook.common.exception;
+package com.puhui.common.exception;
 
 public enum ErrorCode {
     ORDER_NOT_FOUND(10001, "订单不存在"),
@@ -1015,10 +1015,10 @@ public enum ErrorCode {
 }
 ```
 
-`redbook-common/src/main/java/com/redbook/common/exception/BizException.java`:
+`puhui-credit-common/src/main/java/com/puhui-credit/common/exception/BizException.java`:
 
 ```java
-package com.redbook.common.exception;
+package com.puhui.common.exception;
 
 public class BizException extends RuntimeException {
     private final int code;
@@ -1040,7 +1040,7 @@ public class BizException extends RuntimeException {
 - [ ] **Step 9: 验证编译**
 
 ```bash
-mvn clean compile -pl redbook-common
+mvn clean compile -pl puhui-credit-common
 ```
 
 Expected: BUILD SUCCESS
@@ -1048,7 +1048,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 10: Commit**
 
 ```bash
-git add redbook-common/
+git add puhui-credit-common/
 git commit -m "feat: 公共模块 — 枚举、事件、DTO、异常定义"
 ```
 
@@ -1057,10 +1057,10 @@ git commit -m "feat: 公共模块 — 枚举、事件、DTO、异常定义"
 ### Task 3: 订单服务 — 领域模型和状态机
 
 **Files:**
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/OrderApplication.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/domain/Order.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/domain/OrderStateMachine.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/domain/OrderRepository.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/OrderApplication.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/domain/Order.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/domain/OrderStateMachine.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/domain/OrderRepository.java`
 
 **Interfaces:**
 - Consumes: `OrderStatus`, `TriggerSource` (from Task 2)
@@ -1068,10 +1068,10 @@ git commit -m "feat: 公共模块 — 枚举、事件、DTO、异常定义"
 
 - [ ] **Step 1: 创建启动类**
 
-`redbook-order-svc/src/main/java/com/redbook/order/OrderApplication.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/OrderApplication.java`:
 
 ```java
-package com.redbook.order;
+package com.puhui.order;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -1088,10 +1088,10 @@ public class OrderApplication {
 
 - [ ] **Step 2: 创建 Order 聚合根**
 
-`redbook-order-svc/src/main/java/com/redbook/order/domain/Order.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/domain/Order.java`:
 
 ```java
-package com.redbook.order.domain;
+package com.puhui.order.domain;
 
 import com.baomidou.mybatisplus.annotation.*;
 import java.math.BigDecimal;
@@ -1193,15 +1193,15 @@ public class Order {
 
 - [ ] **Step 3: 创建 OrderStateMachine**
 
-`redbook-order-svc/src/main/java/com/redbook/order/domain/OrderStateMachine.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/domain/OrderStateMachine.java`:
 
 ```java
-package com.redbook.order.domain;
+package com.puhui.order.domain;
 
-import com.redbook.common.enums.OrderStatus;
-import com.redbook.common.enums.TriggerSource;
-import com.redbook.common.exception.BizException;
-import com.redbook.common.exception.ErrorCode;
+import com.puhui.common.enums.OrderStatus;
+import com.puhui.common.enums.TriggerSource;
+import com.puhui.common.exception.BizException;
+import com.puhui.common.exception.ErrorCode;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -1252,10 +1252,10 @@ public class OrderStateMachine {
 
 - [ ] **Step 4: 创建 OrderRepository 接口**
 
-`redbook-order-svc/src/main/java/com/redbook/order/domain/OrderRepository.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/domain/OrderRepository.java`:
 
 ```java
-package com.redbook.order.domain;
+package com.puhui.order.domain;
 
 import java.util.Optional;
 
@@ -1270,7 +1270,7 @@ public interface OrderRepository {
 - [ ] **Step 5: 验证编译**
 
 ```bash
-mvn clean compile -pl redbook-order-svc
+mvn clean compile -pl puhui-credit-order-svc
 ```
 
 Expected: BUILD SUCCESS
@@ -1278,7 +1278,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 6: Commit**
 
 ```bash
-git add redbook-order-svc/src/main/java/com/redbook/order/
+git add puhui-credit-order-svc/src/main/java/com/puhui-credit/order/
 git commit -m "feat: 订单服务 — 领域模型和状态机"
 ```
 
@@ -1287,13 +1287,13 @@ git commit -m "feat: 订单服务 — 领域模型和状态机"
 ### Task 4: 订单服务 — 基础设施层（MyBatis、MQ、缓存）
 
 **Files:**
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/infrastructure/mapper/OrderMapper.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/infrastructure/mapper/OrderStateLogMapper.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/infrastructure/mapper/OrderEventDedupMapper.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/infrastructure/repository/OrderRepositoryImpl.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/infrastructure/mq/RabbitMQConfig.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/infrastructure/mq/ChannelCallbackConsumer.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/infrastructure/config/CacheConfig.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/mapper/OrderMapper.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/mapper/OrderStateLogMapper.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/mapper/OrderEventDedupMapper.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/repository/OrderRepositoryImpl.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/mq/RabbitMQConfig.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/mq/ChannelCallbackConsumer.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/config/CacheConfig.java`
 
 **Interfaces:**
 - Consumes: `Order`, `OrderRepository`, `OrderStateMachine` (Task 3), `OrderStatus`, `ChannelCallbackEvent`, `RiskDecisionEvent` (Task 2)
@@ -1301,13 +1301,13 @@ git commit -m "feat: 订单服务 — 领域模型和状态机"
 
 - [ ] **Step 1: 创建 MyBatis Mapper**
 
-`redbook-order-svc/src/main/java/com/redbook/order/infrastructure/mapper/OrderMapper.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/mapper/OrderMapper.java`:
 
 ```java
-package com.redbook.order.infrastructure.mapper;
+package com.puhui.order.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.redbook.order.domain.Order;
+import com.puhui.order.domain.Order;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
@@ -1323,10 +1323,10 @@ public interface OrderMapper extends BaseMapper<Order> {
 }
 ```
 
-`redbook-order-svc/src/main/java/com/redbook/order/infrastructure/mapper/OrderStateLogMapper.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/mapper/OrderStateLogMapper.java`:
 
 ```java
-package com.redbook.order.infrastructure.mapper;
+package com.puhui.order.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
@@ -1363,10 +1363,10 @@ public interface OrderStateLogMapper extends BaseMapper<OrderStateLog> {
 }
 ```
 
-`redbook-order-svc/src/main/java/com/redbook/order/infrastructure/mapper/OrderEventDedupMapper.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/mapper/OrderEventDedupMapper.java`:
 
 ```java
-package com.redbook.order.infrastructure.mapper;
+package com.puhui.order.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
@@ -1392,15 +1392,15 @@ public interface OrderEventDedupMapper extends BaseMapper<OrderEventDedup> {
 
 - [ ] **Step 2: 创建 OrderRepositoryImpl**
 
-`redbook-order-svc/src/main/java/com/redbook/order/infrastructure/repository/OrderRepositoryImpl.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/repository/OrderRepositoryImpl.java`:
 
 ```java
-package com.redbook.order.infrastructure.repository;
+package com.puhui.order.infrastructure.repository;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.redbook.order.domain.Order;
-import com.redbook.order.domain.OrderRepository;
-import com.redbook.order.infrastructure.mapper.OrderMapper;
+import com.puhui.order.domain.Order;
+import com.puhui.order.domain.OrderRepository;
+import com.puhui.order.infrastructure.mapper.OrderMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -1447,10 +1447,10 @@ public class OrderRepositoryImpl implements OrderRepository {
 
 - [ ] **Step 3: 创建 RabbitMQ 配置**
 
-`redbook-order-svc/src/main/java/com/redbook/order/infrastructure/mq/RabbitMQConfig.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/mq/RabbitMQConfig.java`:
 
 ```java
-package com.redbook.order.infrastructure.mq;
+package com.puhui.order.infrastructure.mq;
 
 import org.springframework.amqp.core.*;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
@@ -1545,19 +1545,19 @@ public class RabbitMQConfig {
 
 - [ ] **Step 4: 创建 ChannelCallbackConsumer**
 
-`redbook-order-svc/src/main/java/com/redbook/order/infrastructure/mq/ChannelCallbackConsumer.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/mq/ChannelCallbackConsumer.java`:
 
 ```java
-package com.redbook.order.infrastructure.mq;
+package com.puhui.order.infrastructure.mq;
 
-import com.redbook.common.enums.OrderStatus;
-import com.redbook.common.enums.TriggerSource;
-import com.redbook.common.event.ChannelCallbackEvent;
-import com.redbook.common.event.RiskDecisionEvent;
-import com.redbook.order.application.OrderApplicationService;
-import com.redbook.order.domain.Order;
-import com.redbook.order.domain.OrderRepository;
-import com.redbook.order.infrastructure.mapper.OrderEventDedupMapper;
+import com.puhui.common.enums.OrderStatus;
+import com.puhui.common.enums.TriggerSource;
+import com.puhui.common.event.ChannelCallbackEvent;
+import com.puhui.common.event.RiskDecisionEvent;
+import com.puhui.order.application.OrderApplicationService;
+import com.puhui.order.domain.Order;
+import com.puhui.order.domain.OrderRepository;
+import com.puhui.order.infrastructure.mapper.OrderEventDedupMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -1636,10 +1636,10 @@ public class ChannelCallbackConsumer {
 
 - [ ] **Step 5: 创建 Caffeine 缓存配置**
 
-`redbook-order-svc/src/main/java/com/redbook/order/infrastructure/config/CacheConfig.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/infrastructure/config/CacheConfig.java`:
 
 ```java
-package com.redbook.order.infrastructure.config;
+package com.puhui.order.infrastructure.config;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -1664,7 +1664,7 @@ public class CacheConfig {
 - [ ] **Step 6: 验证编译**
 
 ```bash
-mvn clean compile -pl redbook-order-svc
+mvn clean compile -pl puhui-credit-order-svc
 ```
 
 Expected: BUILD SUCCESS
@@ -1672,7 +1672,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 7: Commit**
 
 ```bash
-git add redbook-order-svc/
+git add puhui-credit-order-svc/
 git commit -m "feat: 订单服务 — 基础设施层（MyBatis、MQ、缓存）"
 ```
 
@@ -1681,10 +1681,10 @@ git commit -m "feat: 订单服务 — 基础设施层（MyBatis、MQ、缓存）
 ### Task 5: 订单服务 — 应用层和接口层
 
 **Files:**
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/application/OrderEventPublisher.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/application/OrderApplicationService.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/interfaces/rest/OrderController.java`
-- Create: `redbook-order-svc/src/main/java/com/redbook/order/interfaces/rest/OrderAssembler.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/application/OrderEventPublisher.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/application/OrderApplicationService.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/interfaces/rest/OrderController.java`
+- Create: `puhui-credit-order-svc/src/main/java/com/puhui-credit/order/interfaces/rest/OrderAssembler.java`
 
 **Interfaces:**
 - Consumes: `Order`, `OrderStateMachine`, `OrderRepository` (Task 3), `RabbitMQConfig` (Task 4), events/DTOs (Task 2)
@@ -1692,13 +1692,13 @@ git commit -m "feat: 订单服务 — 基础设施层（MyBatis、MQ、缓存）
 
 - [ ] **Step 1: 创建 OrderEventPublisher**
 
-`redbook-order-svc/src/main/java/com/redbook/order/application/OrderEventPublisher.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/application/OrderEventPublisher.java`:
 
 ```java
-package com.redbook.order.application;
+package com.puhui.order.application;
 
-import com.redbook.common.event.*;
-import com.redbook.order.infrastructure.mq.RabbitMQConfig;
+import com.puhui.common.event.*;
+import com.puhui.order.infrastructure.mq.RabbitMQConfig;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
@@ -1762,19 +1762,19 @@ public class OrderEventPublisher {
 
 - [ ] **Step 2: 创建 OrderApplicationService**
 
-`redbook-order-svc/src/main/java/com/redbook/order/application/OrderApplicationService.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/application/OrderApplicationService.java`:
 
 ```java
-package com.redbook.order.application;
+package com.puhui.order.application;
 
-import com.redbook.common.enums.OrderStatus;
-import com.redbook.common.enums.TriggerSource;
-import com.redbook.common.exception.BizException;
-import com.redbook.common.exception.ErrorCode;
-import com.redbook.order.domain.Order;
-import com.redbook.order.domain.OrderRepository;
-import com.redbook.order.domain.OrderStateMachine;
-import com.redbook.order.infrastructure.mapper.OrderStateLogMapper;
+import com.puhui.common.enums.OrderStatus;
+import com.puhui.common.enums.TriggerSource;
+import com.puhui.common.exception.BizException;
+import com.puhui.common.exception.ErrorCode;
+import com.puhui.order.domain.Order;
+import com.puhui.order.domain.OrderRepository;
+import com.puhui.order.domain.OrderStateMachine;
+import com.puhui.order.infrastructure.mapper.OrderStateLogMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -1872,15 +1872,15 @@ public class OrderApplicationService {
 
 - [ ] **Step 3: 创建 OrderController**
 
-`redbook-order-svc/src/main/java/com/redbook/order/interfaces/rest/OrderController.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/interfaces/rest/OrderController.java`:
 
 ```java
-package com.redbook.order.interfaces.rest;
+package com.puhui.order.interfaces.rest;
 
-import com.redbook.common.dto.ApiResponse;
-import com.redbook.common.dto.OrderDetailDTO;
-import com.redbook.order.application.OrderApplicationService;
-import com.redbook.order.domain.Order;
+import com.puhui.common.dto.ApiResponse;
+import com.puhui.common.dto.OrderDetailDTO;
+import com.puhui.order.application.OrderApplicationService;
+import com.puhui.order.domain.Order;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -1930,40 +1930,40 @@ public class OrderController {
     @PostMapping("/{orderId}/submit-info")
     public ApiResponse<Void> submitInfo(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, com.redbook.common.enums.OrderStatus.PENDING_WHITELIST,
-                com.redbook.common.enums.TriggerSource.USER, "提交资料");
+        orderService.transition(order, com.puhui.common.enums.OrderStatus.PENDING_WHITELIST,
+                com.puhui.common.enums.TriggerSource.USER, "提交资料");
         return ApiResponse.success(null);
     }
 
     @PostMapping("/{orderId}/sign")
     public ApiResponse<Void> sign(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, com.redbook.common.enums.OrderStatus.PENDING_RISK,
-                com.redbook.common.enums.TriggerSource.USER, "签署合同");
+        orderService.transition(order, com.puhui.common.enums.OrderStatus.PENDING_RISK,
+                com.puhui.common.enums.TriggerSource.USER, "签署合同");
         return ApiResponse.success(null);
     }
 
     @PostMapping("/{orderId}/reject-sign")
     public ApiResponse<Void> rejectSign(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, com.redbook.common.enums.OrderStatus.SIGN_REJECTED,
-                com.redbook.common.enums.TriggerSource.USER, "拒绝签署");
+        orderService.transition(order, com.puhui.common.enums.OrderStatus.SIGN_REJECTED,
+                com.puhui.common.enums.TriggerSource.USER, "拒绝签署");
         return ApiResponse.success(null);
     }
 
     @PostMapping("/{orderId}/pay-fee")
     public ApiResponse<Void> payFee(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, com.redbook.common.enums.OrderStatus.PENDING_DISBURSE,
-                com.redbook.common.enums.TriggerSource.SYSTEM, "服务费支付成功");
+        orderService.transition(order, com.puhui.common.enums.OrderStatus.PENDING_DISBURSE,
+                com.puhui.common.enums.TriggerSource.SYSTEM, "服务费支付成功");
         return ApiResponse.success(null);
     }
 
     @PostMapping("/{orderId}/disburse")
     public ApiResponse<Void> disburse(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, com.redbook.common.enums.OrderStatus.DISBURSED,
-                com.redbook.common.enums.TriggerSource.SYSTEM, "放款完成");
+        orderService.transition(order, com.puhui.common.enums.OrderStatus.DISBURSED,
+                com.puhui.common.enums.TriggerSource.SYSTEM, "放款完成");
         return ApiResponse.success(null);
     }
 
@@ -1976,8 +1976,8 @@ public class OrderController {
     @PostMapping("/{orderId}/terminate")
     public ApiResponse<Void> terminate(@PathVariable Long orderId) {
         Order order = orderService.findById(orderId);
-        orderService.transition(order, com.redbook.common.enums.OrderStatus.TERMINATED,
-                com.redbook.common.enums.TriggerSource.SYSTEM, "提前终止授信");
+        orderService.transition(order, com.puhui.common.enums.OrderStatus.TERMINATED,
+                com.puhui.common.enums.TriggerSource.SYSTEM, "提前终止授信");
         return ApiResponse.success(null);
     }
 }
@@ -1985,15 +1985,15 @@ public class OrderController {
 
 - [ ] **Step 4: 创建 OrderAssembler**
 
-`redbook-order-svc/src/main/java/com/redbook/order/interfaces/rest/OrderAssembler.java`:
+`puhui-credit-order-svc/src/main/java/com/puhui-credit/order/interfaces/rest/OrderAssembler.java`:
 
 ```java
-package com.redbook.order.interfaces.rest;
+package com.puhui.order.interfaces.rest;
 
-import com.redbook.common.dto.AvailableActionDTO;
-import com.redbook.common.dto.OrderDetailDTO;
-import com.redbook.common.enums.OrderStatus;
-import com.redbook.order.domain.Order;
+import com.puhui.common.dto.AvailableActionDTO;
+import com.puhui.common.dto.OrderDetailDTO;
+import com.puhui.common.enums.OrderStatus;
+import com.puhui.order.domain.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -2057,7 +2057,7 @@ public class OrderAssembler {
 - [ ] **Step 5: 验证编译**
 
 ```bash
-mvn clean compile -pl redbook-order-svc
+mvn clean compile -pl puhui-credit-order-svc
 ```
 
 Expected: BUILD SUCCESS
@@ -2065,7 +2065,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 6: Commit**
 
 ```bash
-git add redbook-order-svc/
+git add puhui-credit-order-svc/
 git commit -m "feat: 订单服务 — 应用层和接口层"
 ```
 
@@ -2074,19 +2074,19 @@ git commit -m "feat: 订单服务 — 应用层和接口层"
 ### Task 6: 渠道服务 — 领域模型和基础设施
 
 **Files:**
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/ChannelApplication.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/domain/ChannelConfig.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/domain/ChannelRouteRule.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/domain/ChannelCallbackLog.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/domain/ChannelAdapter.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/adapter/BOCAdapter.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/routing/RouteMatcher.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/mapper/ChannelConfigMapper.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/mapper/ChannelRouteRuleMapper.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/mapper/ChannelCallbackLogMapper.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/sign/SignService.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/mq/RabbitMQConfig.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/mq/OrderEventConsumer.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/ChannelApplication.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/domain/ChannelConfig.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/domain/ChannelRouteRule.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/domain/ChannelCallbackLog.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/domain/ChannelAdapter.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/adapter/BOCAdapter.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/routing/RouteMatcher.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/mapper/ChannelConfigMapper.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/mapper/ChannelRouteRuleMapper.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/mapper/ChannelCallbackLogMapper.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/sign/SignService.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/mq/RabbitMQConfig.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/mq/OrderEventConsumer.java`
 
 **Interfaces:**
 - Consumes: `ChannelAction`, events (Task 2)
@@ -2094,10 +2094,10 @@ git commit -m "feat: 订单服务 — 应用层和接口层"
 
 - [ ] **Step 1: 创建启动类和实体**
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/ChannelApplication.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/ChannelApplication.java`:
 
 ```java
-package com.redbook.channel;
+package com.puhui.channel;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -2112,10 +2112,10 @@ public class ChannelApplication {
 }
 ```
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/domain/ChannelConfig.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/domain/ChannelConfig.java`:
 
 ```java
-package com.redbook.channel.domain;
+package com.puhui.channel.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -2156,10 +2156,10 @@ public class ChannelConfig {
 }
 ```
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/domain/ChannelRouteRule.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/domain/ChannelRouteRule.java`:
 
 ```java
-package com.redbook.channel.domain;
+package com.puhui.channel.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -2197,10 +2197,10 @@ public class ChannelRouteRule {
 }
 ```
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/domain/ChannelCallbackLog.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/domain/ChannelCallbackLog.java`:
 
 ```java
-package com.redbook.channel.domain;
+package com.puhui.channel.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -2252,10 +2252,10 @@ public class ChannelCallbackLog {
 
 - [ ] **Step 2: 创建 ChannelAdapter 接口和 BOCAdapter 占位实现**
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/domain/ChannelAdapter.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/domain/ChannelAdapter.java`:
 
 ```java
-package com.redbook.channel.domain;
+package com.puhui.channel.domain;
 
 import java.util.Map;
 
@@ -2289,12 +2289,12 @@ public interface ChannelAdapter {
 }
 ```
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/adapter/BOCAdapter.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/adapter/BOCAdapter.java`:
 
 ```java
-package com.redbook.channel.adapter;
+package com.puhui.channel.adapter;
 
-import com.redbook.channel.domain.ChannelAdapter;
+import com.puhui.channel.domain.ChannelAdapter;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -2328,17 +2328,17 @@ public class BOCAdapter implements ChannelAdapter {
 
 - [ ] **Step 3: 创建 RouteMatcher**
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/routing/RouteMatcher.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/routing/RouteMatcher.java`:
 
 ```java
-package com.redbook.channel.routing;
+package com.puhui.channel.routing;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.redbook.channel.domain.ChannelConfig;
-import com.redbook.channel.domain.ChannelRouteRule;
-import com.redbook.channel.infrastructure.mapper.ChannelConfigMapper;
-import com.redbook.channel.infrastructure.mapper.ChannelRouteRuleMapper;
-import com.redbook.common.dto.RouteMatchRequest;
+import com.puhui.channel.domain.ChannelConfig;
+import com.puhui.channel.domain.ChannelRouteRule;
+import com.puhui.channel.infrastructure.mapper.ChannelConfigMapper;
+import com.puhui.channel.infrastructure.mapper.ChannelRouteRuleMapper;
+import com.puhui.common.dto.RouteMatchRequest;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -2385,13 +2385,13 @@ public class RouteMatcher {
 
 - [ ] **Step 4: 创建 MyBatis Mapper（3 个）**
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/mapper/ChannelConfigMapper.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/mapper/ChannelConfigMapper.java`:
 
 ```java
-package com.redbook.channel.infrastructure.mapper;
+package com.puhui.channel.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.redbook.channel.domain.ChannelConfig;
+import com.puhui.channel.domain.ChannelConfig;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -2399,13 +2399,13 @@ public interface ChannelConfigMapper extends BaseMapper<ChannelConfig> {
 }
 ```
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/mapper/ChannelRouteRuleMapper.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/mapper/ChannelRouteRuleMapper.java`:
 
 ```java
-package com.redbook.channel.infrastructure.mapper;
+package com.puhui.channel.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.redbook.channel.domain.ChannelRouteRule;
+import com.puhui.channel.domain.ChannelRouteRule;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -2413,13 +2413,13 @@ public interface ChannelRouteRuleMapper extends BaseMapper<ChannelRouteRule> {
 }
 ```
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/mapper/ChannelCallbackLogMapper.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/mapper/ChannelCallbackLogMapper.java`:
 
 ```java
-package com.redbook.channel.infrastructure.mapper;
+package com.puhui.channel.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.redbook.channel.domain.ChannelCallbackLog;
+import com.puhui.channel.domain.ChannelCallbackLog;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -2429,10 +2429,10 @@ public interface ChannelCallbackLogMapper extends BaseMapper<ChannelCallbackLog>
 
 - [ ] **Step 5: 创建签名服务（占位）**
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/sign/SignService.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/sign/SignService.java`:
 
 ```java
-package com.redbook.channel.infrastructure.sign;
+package com.puhui.channel.infrastructure.sign;
 
 import org.springframework.stereotype.Service;
 
@@ -2461,10 +2461,10 @@ public class SignService {
 
 - [ ] **Step 6: 创建 MQ 配置和消费者**
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/mq/RabbitMQConfig.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/mq/RabbitMQConfig.java`:
 
 ```java
-package com.redbook.channel.infrastructure.mq;
+package com.puhui.channel.infrastructure.mq;
 
 import org.springframework.amqp.core.*;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
@@ -2519,13 +2519,13 @@ public class RabbitMQConfig {
 }
 ```
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/infrastructure/mq/OrderEventConsumer.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/infrastructure/mq/OrderEventConsumer.java`:
 
 ```java
-package com.redbook.channel.infrastructure.mq;
+package com.puhui.channel.infrastructure.mq;
 
-import com.redbook.channel.domain.ChannelAdapter;
-import com.redbook.common.event.*;
+import com.puhui.channel.domain.ChannelAdapter;
+import com.puhui.common.event.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -2574,7 +2574,7 @@ public class OrderEventConsumer {
 - [ ] **Step 7: 验证编译**
 
 ```bash
-mvn clean compile -pl redbook-channel-svc
+mvn clean compile -pl puhui-credit-channel-svc
 ```
 
 Expected: BUILD SUCCESS
@@ -2582,7 +2582,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 8: Commit**
 
 ```bash
-git add redbook-channel-svc/
+git add puhui-credit-channel-svc/
 git commit -m "feat: 渠道服务 — 领域模型、适配器、路由、基础设施"
 ```
 
@@ -2591,8 +2591,8 @@ git commit -m "feat: 渠道服务 — 领域模型、适配器、路由、基础
 ### Task 7: 渠道服务 — 接口层
 
 **Files:**
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/interfaces/rest/ChannelController.java`
-- Create: `redbook-channel-svc/src/main/java/com/redbook/channel/interfaces/rest/CallbackController.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/interfaces/rest/ChannelController.java`
+- Create: `puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/interfaces/rest/CallbackController.java`
 
 **Interfaces:**
 - Consumes: `ChannelAdapter`, `RouteMatcher`, `SignService` (Task 6), `ChannelCallbackEvent` (Task 2), MQ Config (Task 6)
@@ -2600,16 +2600,16 @@ git commit -m "feat: 渠道服务 — 领域模型、适配器、路由、基础
 
 - [ ] **Step 1: 创建 ChannelController**
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/interfaces/rest/ChannelController.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/interfaces/rest/ChannelController.java`:
 
 ```java
-package com.redbook.channel.interfaces.rest;
+package com.puhui.channel.interfaces.rest;
 
-import com.redbook.channel.domain.ChannelAdapter;
-import com.redbook.channel.domain.ChannelConfig;
-import com.redbook.channel.routing.RouteMatcher;
-import com.redbook.common.dto.ApiResponse;
-import com.redbook.common.dto.RouteMatchRequest;
+import com.puhui.channel.domain.ChannelAdapter;
+import com.puhui.channel.domain.ChannelConfig;
+import com.puhui.channel.routing.RouteMatcher;
+import com.puhui.common.dto.ApiResponse;
+import com.puhui.common.dto.RouteMatchRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -2683,17 +2683,17 @@ public class ChannelController {
 
 - [ ] **Step 2: 创建 CallbackController**
 
-`redbook-channel-svc/src/main/java/com/redbook/channel/interfaces/rest/CallbackController.java`:
+`puhui-credit-channel-svc/src/main/java/com/puhui-credit/channel/interfaces/rest/CallbackController.java`:
 
 ```java
-package com.redbook.channel.interfaces.rest;
+package com.puhui.channel.interfaces.rest;
 
-import com.redbook.channel.domain.ChannelAdapter;
-import com.redbook.channel.domain.ChannelCallbackLog;
-import com.redbook.channel.infrastructure.mapper.ChannelCallbackLogMapper;
-import com.redbook.channel.infrastructure.mq.RabbitMQConfig;
-import com.redbook.channel.infrastructure.sign.SignService;
-import com.redbook.common.event.ChannelCallbackEvent;
+import com.puhui.channel.domain.ChannelAdapter;
+import com.puhui.channel.domain.ChannelCallbackLog;
+import com.puhui.channel.infrastructure.mapper.ChannelCallbackLogMapper;
+import com.puhui.channel.infrastructure.mq.RabbitMQConfig;
+import com.puhui.channel.infrastructure.sign.SignService;
+import com.puhui.common.event.ChannelCallbackEvent;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -2803,7 +2803,7 @@ public class CallbackController {
 - [ ] **Step 3: 验证编译**
 
 ```bash
-mvn clean compile -pl redbook-channel-svc
+mvn clean compile -pl puhui-credit-channel-svc
 ```
 
 Expected: BUILD SUCCESS
@@ -2811,7 +2811,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 4: Commit**
 
 ```bash
-git add redbook-channel-svc/
+git add puhui-credit-channel-svc/
 git commit -m "feat: 渠道服务 — 接口层（H5 URL 生成 + 银行回调）"
 ```
 
@@ -2820,10 +2820,10 @@ git commit -m "feat: 渠道服务 — 接口层（H5 URL 生成 + 银行回调�
 ### Task 8: 风控服务骨架
 
 **Files:**
-- Create: `redbook-risk-svc/src/main/java/com/redbook/risk/RiskApplication.java`
-- Create: `redbook-risk-svc/src/main/java/com/redbook/risk/domain/RiskDecision.java`
-- Create: `redbook-risk-svc/src/main/java/com/redbook/risk/infrastructure/mapper/RiskDecisionMapper.java`
-- Create: `redbook-risk-svc/src/main/java/com/redbook/risk/interfaces/rest/RiskController.java`
+- Create: `puhui-credit-risk-svc/src/main/java/com/puhui-credit/risk/RiskApplication.java`
+- Create: `puhui-credit-risk-svc/src/main/java/com/puhui-credit/risk/domain/RiskDecision.java`
+- Create: `puhui-credit-risk-svc/src/main/java/com/puhui-credit/risk/infrastructure/mapper/RiskDecisionMapper.java`
+- Create: `puhui-credit-risk-svc/src/main/java/com/puhui-credit/risk/interfaces/rest/RiskController.java`
 
 **Interfaces:**
 - Consumes: `DecisionType`, `DecisionResult`, `RiskDecisionEvent` (Task 2)
@@ -2831,10 +2831,10 @@ git commit -m "feat: 渠道服务 — 接口层（H5 URL 生成 + 银行回调�
 
 - [ ] **Step 1: 创建风控服务类**
 
-`redbook-risk-svc/src/main/java/com/redbook/risk/RiskApplication.java`:
+`puhui-credit-risk-svc/src/main/java/com/puhui-credit/risk/RiskApplication.java`:
 
 ```java
-package com.redbook.risk;
+package com.puhui.risk;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -2849,10 +2849,10 @@ public class RiskApplication {
 }
 ```
 
-`redbook-risk-svc/src/main/java/com/redbook/risk/domain/RiskDecision.java`:
+`puhui-credit-risk-svc/src/main/java/com/puhui-credit/risk/domain/RiskDecision.java`:
 
 ```java
-package com.redbook.risk.domain;
+package com.puhui.risk.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -2900,13 +2900,13 @@ public class RiskDecision {
 }
 ```
 
-`redbook-risk-svc/src/main/java/com/redbook/risk/infrastructure/mapper/RiskDecisionMapper.java`:
+`puhui-credit-risk-svc/src/main/java/com/puhui-credit/risk/infrastructure/mapper/RiskDecisionMapper.java`:
 
 ```java
-package com.redbook.risk.infrastructure.mapper;
+package com.puhui.risk.infrastructure.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.redbook.risk.domain.RiskDecision;
+import com.puhui.risk.domain.RiskDecision;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -2914,14 +2914,14 @@ public interface RiskDecisionMapper extends BaseMapper<RiskDecision> {
 }
 ```
 
-`redbook-risk-svc/src/main/java/com/redbook/risk/interfaces/rest/RiskController.java`:
+`puhui-credit-risk-svc/src/main/java/com/puhui-credit/risk/interfaces/rest/RiskController.java`:
 
 ```java
-package com.redbook.risk.interfaces.rest;
+package com.puhui.risk.interfaces.rest;
 
-import com.redbook.common.dto.ApiResponse;
-import com.redbook.risk.domain.RiskDecision;
-import com.redbook.risk.infrastructure.mapper.RiskDecisionMapper;
+import com.puhui.common.dto.ApiResponse;
+import com.puhui.risk.domain.RiskDecision;
+import com.puhui.risk.infrastructure.mapper.RiskDecisionMapper;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -2958,7 +2958,7 @@ public class RiskController {
 - [ ] **Step 2: 验证编译**
 
 ```bash
-mvn clean compile -pl redbook-risk-svc
+mvn clean compile -pl puhui-credit-risk-svc
 ```
 
 Expected: BUILD SUCCESS
@@ -2966,7 +2966,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 3: Commit**
 
 ```bash
-git add redbook-risk-svc/
+git add puhui-credit-risk-svc/
 git commit -m "feat: 风控服务骨架"
 ```
 
@@ -2976,9 +2976,9 @@ git commit -m "feat: 风控服务骨架"
 
 **Files:**
 - Create: `docker-compose.yml`
-- Create: `redbook-order-svc/src/main/resources/application.yml`
-- Create: `redbook-channel-svc/src/main/resources/application.yml`
-- Create: `redbook-risk-svc/src/main/resources/application.yml`
+- Create: `puhui-credit-order-svc/src/main/resources/application.yml`
+- Create: `puhui-credit-channel-svc/src/main/resources/application.yml`
+- Create: `puhui-credit-risk-svc/src/main/resources/application.yml`
 
 **Interfaces:**
 - Produces: 本地开发环境（MySQL + RabbitMQ + Consul）+ 各服务配置
@@ -2992,21 +2992,21 @@ version: '3.8'
 services:
   mysql:
     image: mysql:8.0
-    container_name: redbook-mysql
+    container_name: puhui-mysql
     environment:
       MYSQL_ROOT_PASSWORD: root123
       MYSQL_DATABASE: order_db
     ports:
       - "3306:3306"
     volumes:
-      - ./redbook-order-svc/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-order.sql
-      - ./redbook-channel-svc/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/02-channel.sql
-      - ./redbook-risk-svc/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/03-risk.sql
+      - ./puhui-credit-order-svc/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-order.sql
+      - ./puhui-credit-channel-svc/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/02-channel.sql
+      - ./puhui-credit-risk-svc/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/03-risk.sql
     command: --default-authentication-plugin=mysql_native_password
 
   rabbitmq:
     image: rabbitmq:3.12-management
-    container_name: redbook-rabbitmq
+    container_name: puhui-rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
@@ -3016,7 +3016,7 @@ services:
 
   consul:
     image: consul:1.15
-    container_name: redbook-consul
+    container_name: puhui-consul
     ports:
       - "8500:8500"
       - "8600:8600"
@@ -3025,7 +3025,7 @@ services:
 
 - [ ] **Step 2: 创建 order-svc application.yml**
 
-`redbook-order-svc/src/main/resources/application.yml`:
+`puhui-credit-order-svc/src/main/resources/application.yml`:
 
 ```yaml
 server:
@@ -3033,7 +3033,7 @@ server:
 
 spring:
   application:
-    name: redbook-order-svc
+    name: puhui-credit-order-svc
   datasource:
     url: jdbc:mysql://localhost:3306/order_db?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
     username: root
@@ -3071,7 +3071,7 @@ mybatis-plus:
 
 - [ ] **Step 3: 创建 channel-svc application.yml**
 
-`redbook-channel-svc/src/main/resources/application.yml`:
+`puhui-credit-channel-svc/src/main/resources/application.yml`:
 
 ```yaml
 server:
@@ -3079,7 +3079,7 @@ server:
 
 spring:
   application:
-    name: redbook-channel-svc
+    name: puhui-credit-channel-svc
   datasource:
     url: jdbc:mysql://localhost:3306/channel_db?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
     username: root
@@ -3105,7 +3105,7 @@ mybatis-plus:
 
 - [ ] **Step 4: 创建 risk-svc application.yml**
 
-`redbook-risk-svc/src/main/resources/application.yml`:
+`puhui-credit-risk-svc/src/main/resources/application.yml`:
 
 ```yaml
 server:
@@ -3113,7 +3113,7 @@ server:
 
 spring:
   application:
-    name: redbook-risk-svc
+    name: puhui-credit-risk-svc
   datasource:
     url: jdbc:mysql://localhost:3306/risk_db?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
     username: root
@@ -3139,7 +3139,7 @@ mybatis-plus:
 
 - [ ] **Step 5: 创建 SQL 初始化脚本**
 
-`redbook-order-svc/src/main/resources/db/schema.sql`:
+`puhui-credit-order-svc/src/main/resources/db/schema.sql`:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS order_db DEFAULT CHARSET utf8mb4;
@@ -3209,7 +3209,7 @@ CREATE TABLE IF NOT EXISTS t_order_operation_log (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
-`redbook-channel-svc/src/main/resources/db/schema.sql`:
+`puhui-credit-channel-svc/src/main/resources/db/schema.sql`:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS channel_db DEFAULT CHARSET utf8mb4;
@@ -3258,7 +3258,7 @@ CREATE TABLE IF NOT EXISTS t_channel_callback_log (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
-`redbook-risk-svc/src/main/resources/db/schema.sql`:
+`puhui-credit-risk-svc/src/main/resources/db/schema.sql`:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS risk_db DEFAULT CHARSET utf8mb4;
@@ -3290,7 +3290,7 @@ Expected: BUILD SUCCESS for all 4 modules
 - [ ] **Step 7: Commit**
 
 ```bash
-git add docker-compose.yml redbook-order-svc/src/main/resources/ redbook-channel-svc/src/main/resources/ redbook-risk-svc/src/main/resources/
+git add docker-compose.yml puhui-credit-order-svc/src/main/resources/ puhui-credit-channel-svc/src/main/resources/ puhui-credit-risk-svc/src/main/resources/
 git commit -m "chore: 配置文件、SQL 初始化脚本、Docker Compose"
 ```
 

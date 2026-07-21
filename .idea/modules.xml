@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/redbook.iml" filepath="$PROJECT_DIR$/redbook.iml" />
+      <module fileurl="file://$PROJECT_DIR$/puhui-credit.iml" filepath="$PROJECT_DIR$/puhui-credit.iml" />
     </modules>
   </component>
 </project>
