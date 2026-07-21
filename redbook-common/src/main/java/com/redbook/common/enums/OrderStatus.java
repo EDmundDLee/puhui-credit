@@ -22,7 +22,8 @@ public enum OrderStatus {
     SIGN_REJECTED("SIGN_REJECTED", "拒绝签署合同"),
     FINAL_REJECTED("FINAL_REJECTED", "终审拒绝"),
     TERMINATED("TERMINATED", "提前终止授信"),
-    SETTLED("SETTLED", "账单已结清");
+    SETTLED("SETTLED", "账单已结清"),
+    CANCELLED("CANCELLED", "用户取消");
 
     private final String code;
     private final String label;
@@ -41,6 +42,12 @@ public enum OrderStatus {
             || this == SIGN_REJECTED
             || this == FINAL_REJECTED
             || this == TERMINATED
-            || this == SETTLED;
+            || this == SETTLED
+            || this == CANCELLED;
+    }
+
+    /** 是否允许用户主动取消（放款前的非终态） */
+    public boolean isCancellable() {
+        return !isTerminal() && this != DISBURSED;
     }
 }

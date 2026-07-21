@@ -94,4 +94,47 @@ public class OrderController {
         orderService.terminate(order);
         return ApiResponse.success(null);
     }
+
+    // ======================== 逆向：撤销 ========================
+
+    @PostMapping("/{orderId}/cancel")
+    public ApiResponse<Void> cancel(@PathVariable Long orderId, @RequestParam String reason) {
+        Order order = orderService.findById(orderId);
+        orderService.cancel(order, reason);
+        return ApiResponse.success(null);
+    }
+
+    // ======================== 逆向：复议 ========================
+
+    @PostMapping("/{orderId}/resubmit")
+    public ApiResponse<Void> resubmit(@PathVariable Long orderId) {
+        Order order = orderService.findById(orderId);
+        String status = order.getStatus();
+        switch (com.redbook.common.enums.OrderStatus.valueOf(status)) {
+            case WHITELIST_REJECTED -> orderService.resubmitWhitelist(order);
+            case CREDIT_REJECTED    -> orderService.resubmitCredit(order);
+            case SIGN_REJECTED      -> orderService.resubmitSign(order);
+            case FINAL_REJECTED     -> orderService.resubmitFinal(order);
+            default -> throw new IllegalArgumentException("当前状态不支持复议: " + status);
+        }
+        return ApiResponse.success(null);
+    }
+
+    // ======================== 逆向：退回 ========================
+
+    @PostMapping("/{orderId}/return")
+    public ApiResponse<Void> returnOrder(@PathVariable Long orderId, @RequestParam String reason) {
+        Order order = orderService.findById(orderId);
+        String status = order.getStatus();
+        switch (com.redbook.common.enums.OrderStatus.valueOf(status)) {
+            case PENDING_INFO      -> orderService.rejectInfo(order, reason);
+            case PENDING_WHITELIST -> orderService.returnWhitelist(order, reason);
+            case PENDING_SIGN      -> orderService.returnSign(order, reason);
+            case PENDING_RISK      -> orderService.returnRisk(order, reason);
+            case PENDING_FINAL     -> orderService.returnFinal(order, reason);
+            case PENDING_BANK_SIGN -> orderService.returnBankSign(order, reason);
+            default -> throw new IllegalArgumentException("当前状态不支持退回: " + status);
+        }
+        return ApiResponse.success(null);
+    }
 }

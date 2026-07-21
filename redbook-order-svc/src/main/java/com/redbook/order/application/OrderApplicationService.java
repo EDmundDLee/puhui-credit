@@ -143,4 +143,65 @@ public class OrderApplicationService {
     public void terminate(Order order) {
         fireEvent(order, OrderStateMachineEvent.TERMINATE, TriggerSource.SYSTEM, "提前终止授信");
     }
+
+    // ======================== 逆向：退回 ========================
+
+    @Transactional
+    public void rejectInfo(Order order, String reason) {
+        fireEvent(order, OrderStateMachineEvent.INFO_REJECTED, TriggerSource.SYSTEM, reason);
+    }
+
+    @Transactional
+    public void returnWhitelist(Order order, String reason) {
+        fireEvent(order, OrderStateMachineEvent.WHITELIST_RETURN, TriggerSource.RISK, reason);
+    }
+
+    @Transactional
+    public void returnSign(Order order, String reason) {
+        fireEvent(order, OrderStateMachineEvent.SIGN_RETURN, TriggerSource.RISK, reason);
+    }
+
+    @Transactional
+    public void returnRisk(Order order, String reason) {
+        fireEvent(order, OrderStateMachineEvent.RISK_RETURN, TriggerSource.RISK, reason);
+    }
+
+    @Transactional
+    public void returnFinal(Order order, String reason) {
+        fireEvent(order, OrderStateMachineEvent.FINAL_RETURN, TriggerSource.SYSTEM, reason);
+    }
+
+    @Transactional
+    public void returnBankSign(Order order, String reason) {
+        fireEvent(order, OrderStateMachineEvent.BANK_SIGN_RETURN, TriggerSource.SYSTEM, reason);
+    }
+
+    // ======================== 逆向：复议（拒绝后重试） ========================
+
+    @Transactional
+    public void resubmitWhitelist(Order order) {
+        fireEvent(order, OrderStateMachineEvent.WHITELIST_RESUBMIT, TriggerSource.SYSTEM, "白名单复议");
+    }
+
+    @Transactional
+    public void resubmitCredit(Order order) {
+        fireEvent(order, OrderStateMachineEvent.CREDIT_RESUBMIT, TriggerSource.SYSTEM, "重新申请授信");
+    }
+
+    @Transactional
+    public void resubmitSign(Order order) {
+        fireEvent(order, OrderStateMachineEvent.SIGN_RESUBMIT, TriggerSource.USER, "重新签署");
+    }
+
+    @Transactional
+    public void resubmitFinal(Order order) {
+        fireEvent(order, OrderStateMachineEvent.FINAL_RESUBMIT, TriggerSource.SYSTEM, "终审复议");
+    }
+
+    // ======================== 逆向：撤销 ========================
+
+    @Transactional
+    public void cancel(Order order, String reason) {
+        fireEvent(order, OrderStateMachineEvent.USER_CANCEL, TriggerSource.USER, reason);
+    }
 }

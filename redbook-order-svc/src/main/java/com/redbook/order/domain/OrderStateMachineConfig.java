@@ -2,24 +2,20 @@ package com.redbook.order.domain;
 
 import com.redbook.common.enums.OrderStatus;
 import com.redbook.order.application.OrderEventPublisher;
-import com.redbook.order.infrastructure.mapper.OrderStateLogMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.statemachine.StateContext;
-import org.springframework.statemachine.StateMachine;
 import org.springframework.statemachine.action.Action;
 import org.springframework.statemachine.config.EnableStateMachineFactory;
 import org.springframework.statemachine.config.StateMachineConfigurerAdapter;
-import org.springframework.statemachine.config.StateMachineFactory;
 import org.springframework.statemachine.config.builders.StateMachineConfigurationConfigurer;
 import org.springframework.statemachine.config.builders.StateMachineStateConfigurer;
 import org.springframework.statemachine.config.builders.StateMachineTransitionConfigurer;
+import org.springframework.statemachine.guard.Guard;
 import org.springframework.statemachine.listener.StateMachineListenerAdapter;
 import org.springframework.statemachine.state.State;
 
-import java.time.LocalDateTime;
 import java.util.EnumSet;
 
 @Configuration
@@ -30,15 +26,12 @@ public class OrderStateMachineConfig
     private static final Logger log = LoggerFactory.getLogger(OrderStateMachineConfig.class);
 
     private final OrderEventPublisher eventPublisher;
-    private final OrderStateLogMapper stateLogMapper;
 
-    public OrderStateMachineConfig(OrderEventPublisher eventPublisher,
-                                    OrderStateLogMapper stateLogMapper) {
+    public OrderStateMachineConfig(OrderEventPublisher eventPublisher) {
         this.eventPublisher = eventPublisher;
-        this.stateLogMapper = stateLogMapper;
     }
 
-    // ---- States ----
+    // ======================== States ========================
 
     @Override
     public void configure(StateMachineStateConfigurer<OrderStatus, OrderStateMachineEvent> states)
@@ -51,16 +44,17 @@ public class OrderStateMachineConfig
                 .end(OrderStatus.FINAL_REJECTED)
                 .end(OrderStatus.TERMINATED)
                 .end(OrderStatus.SETTLED)
+                .end(OrderStatus.CANCELLED)
                 .states(EnumSet.allOf(OrderStatus.class));
     }
 
-    // ---- Transitions ----
+    // ======================== Transitions ========================
 
     @Override
     public void configure(StateMachineTransitionConfigurer<OrderStatus, OrderStateMachineEvent> transitions)
             throws Exception {
         transitions
-                // 用户操作
+                // ==================== 正向 ====================
                 .withExternal()
                     .source(OrderStatus.NEW).target(OrderStatus.PENDING_INFO)
                     .event(OrderStateMachineEvent.SUBMIT_INFO)
@@ -129,7 +123,7 @@ public class OrderStateMachineConfig
                     .event(OrderStateMachineEvent.BANK_SIGN_COMPLETED)
                     .and()
 
-                // 系统内部
+                // 系统
                 .withExternal()
                     .source(OrderStatus.PENDING_PAYMENT).target(OrderStatus.PENDING_DISBURSE)
                     .event(OrderStateMachineEvent.FEE_PAID)
@@ -144,20 +138,112 @@ public class OrderStateMachineConfig
                     .and()
                 .withExternal()
                     .source(OrderStatus.DISBURSED).target(OrderStatus.TERMINATED)
-                    .event(OrderStateMachineEvent.TERMINATE);
+                    .event(OrderStateMachineEvent.TERMINATE)
+                    .and()
+
+                // ==================== 退回 ====================
+                .withExternal()
+                    .source(OrderStatus.PENDING_INFO).target(OrderStatus.NEW)
+                    .event(OrderStateMachineEvent.INFO_REJECTED)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_WHITELIST).target(OrderStatus.PENDING_INFO)
+                    .event(OrderStateMachineEvent.WHITELIST_RETURN)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_SIGN).target(OrderStatus.PENDING_INFO)
+                    .event(OrderStateMachineEvent.SIGN_RETURN)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_RISK).target(OrderStatus.PENDING_SIGN)
+                    .event(OrderStateMachineEvent.RISK_RETURN)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_FINAL).target(OrderStatus.PENDING_RISK)
+                    .event(OrderStateMachineEvent.FINAL_RETURN)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_BANK_SIGN).target(OrderStatus.PENDING_SIGN)
+                    .event(OrderStateMachineEvent.BANK_SIGN_RETURN)
+                    .and()
+
+                // ==================== 复议 ====================
+                .withExternal()
+                    .source(OrderStatus.WHITELIST_REJECTED).target(OrderStatus.PENDING_WHITELIST)
+                    .event(OrderStateMachineEvent.WHITELIST_RESUBMIT)
+                    .action(publishWhitelist())
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.CREDIT_REJECTED).target(OrderStatus.PENDING_CREDIT)
+                    .event(OrderStateMachineEvent.CREDIT_RESUBMIT)
+                    .action(publishCreditApply())
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.SIGN_REJECTED).target(OrderStatus.PENDING_SIGN)
+                    .event(OrderStateMachineEvent.SIGN_RESUBMIT)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.FINAL_REJECTED).target(OrderStatus.PENDING_RISK)
+                    .event(OrderStateMachineEvent.FINAL_RESUBMIT)
+                    .and()
+
+                // ==================== 撤销（所有可取消状态 → CANCELLED） ====================
+                .withExternal()
+                    .source(OrderStatus.NEW).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_INFO).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_WHITELIST).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_CREDIT).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_ACCOUNT).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_SIGN).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_RISK).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_FINAL).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_BANK_SIGN).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_PAYMENT).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL)
+                    .and()
+                .withExternal()
+                    .source(OrderStatus.PENDING_DISBURSE).target(OrderStatus.CANCELLED)
+                    .event(OrderStateMachineEvent.USER_CANCEL);
     }
 
-    // ---- Configuration ----
+    // ======================== Configuration ========================
 
     @Override
     public void configure(StateMachineConfigurationConfigurer<OrderStatus, OrderStateMachineEvent> config)
             throws Exception {
         config.withConfiguration()
-                .autoStartup(false)          // 手动启动，由 service 控制
+                .autoStartup(false)
                 .listener(stateChangeListener());
     }
 
-    // ---- Listener: 状态变更后写审计日志 ----
+    // ======================== Listener ========================
 
     @Bean
     public StateMachineListenerAdapter<OrderStatus, OrderStateMachineEvent> stateChangeListener() {
@@ -172,7 +258,7 @@ public class OrderStateMachineConfig
         };
     }
 
-    // ---- Actions: 进入目标状态后发布的领域事件 ----
+    // ======================== Actions: MQ 事件发布 ========================
 
     @Bean
     public Action<OrderStatus, OrderStateMachineEvent> publishWhitelist() {
