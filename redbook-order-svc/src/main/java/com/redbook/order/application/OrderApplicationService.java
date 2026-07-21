@@ -58,11 +58,12 @@ public class OrderApplicationService {
      * 统一入口：向状态机发送事件，驱动状态流转。
      * 状态机校验转换合法性，非法事件直接抛异常。
      */
-    @Transactional
-    public OrderStatus fireEvent(Order order, OrderStateMachineEvent event,
+    // non-@Transactional: caller (submitInfo/onCreditApproved/...) already provides transaction
+    private OrderStatus fireEvent(Order order, OrderStateMachineEvent event,
                                   TriggerSource source, String detail) {
+        String fromStatus = order.getStatus();                // 保存旧状态
         OrderStatus newStatus = stateMachineService.fireEvent(order, event, source, detail);
-        orderRepository.updateStatus(order, order.getStatus()); // fireEvent 内部已改 order.status
+        orderRepository.updateStatus(order.getId(), fromStatus, newStatus.getCode());
         return newStatus;
     }
 

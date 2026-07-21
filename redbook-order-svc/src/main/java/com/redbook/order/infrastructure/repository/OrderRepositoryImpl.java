@@ -39,10 +39,10 @@ public class OrderRepositoryImpl implements OrderRepository {
     }
 
     @Override
-    public void updateStatus(Order order, String fromStatus) {
-        int rows = orderMapper.updateStatus(order.getId(), fromStatus, order.getStatus());
+    public void updateStatus(Long orderId, String fromStatus, String toStatus) {
+        int rows = orderMapper.updateStatus(orderId, fromStatus, toStatus);
         if (rows == 0) {
-            throw new RuntimeException("Status update conflict, order may have been modified: " + order.getId());
+            throw new RuntimeException("Status update conflict, order may have been modified: " + orderId);
         }
     }
 }

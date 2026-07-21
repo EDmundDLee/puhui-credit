@@ -1,6 +1,7 @@
 package com.redbook.channel.routing;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.redbook.channel.domain.ChannelConfig;
 import com.redbook.channel.domain.ChannelRouteRule;
 import com.redbook.channel.infrastructure.mapper.ChannelConfigMapper;
@@ -10,7 +11,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class RouteMatcher {
@@ -19,10 +22,13 @@ public class RouteMatcher {
 
     private final ChannelConfigMapper configMapper;
     private final ChannelRouteRuleMapper ruleMapper;
+    private final ObjectMapper objectMapper;
 
-    public RouteMatcher(ChannelConfigMapper configMapper, ChannelRouteRuleMapper ruleMapper) {
+    public RouteMatcher(ChannelConfigMapper configMapper, ChannelRouteRuleMapper ruleMapper,
+                         ObjectMapper objectMapper) {
         this.configMapper = configMapper;
         this.ruleMapper = ruleMapper;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -61,25 +67,32 @@ public class RouteMatcher {
         };
     }
 
+    @SuppressWarnings("unchecked")
     private boolean matchProduct(String ruleExpr, Long productId) {
-        // ruleExpr: {"productId": 123}
         try {
-            String expected = ruleExpr.replaceAll(".*\"productId\"\\s*:\\s*(\\d+).*", "$1");
-            return productId != null && productId.toString().equals(expected);
+            Map<String, Object> rule = objectMapper.readValue(ruleExpr, Map.class);
+            Object expected = rule.get("productId");
+            if (expected == null) return false;
+            if ("*".equals(expected.toString())) return true;
+            return productId != null && productId.toString().equals(expected.toString());
         } catch (Exception e) {
+            log.warn("Failed to parse product rule: {}", ruleExpr, e);
             return false;
         }
     }
 
-    private boolean matchAmountRange(String ruleExpr, java.math.BigDecimal amount) {
-        // ruleExpr: {"min": 1000, "max": 50000}
+    private boolean matchAmountRange(String ruleExpr, BigDecimal amount) {
         try {
-            String minStr = ruleExpr.replaceAll(".*\"min\"\\s*:\\s*(\\d+).*", "$1");
-            String maxStr = ruleExpr.replaceAll(".*\"max\"\\s*:\\s*(\\d+).*", "$1");
-            java.math.BigDecimal min = new java.math.BigDecimal(minStr);
-            java.math.BigDecimal max = new java.math.BigDecimal(maxStr);
-            return amount != null && amount.compareTo(min) >= 0 && amount.compareTo(max) <= 0;
+            @SuppressWarnings("unchecked")
+            Map<String, Object> rule = objectMapper.readValue(ruleExpr, Map.class);
+            Object minObj = rule.get("min");
+            Object maxObj = rule.get("max");
+            if (minObj == null || maxObj == null || amount == null) return false;
+            BigDecimal min = new BigDecimal(minObj.toString());
+            BigDecimal max = new BigDecimal(maxObj.toString());
+            return amount.compareTo(min) >= 0 && amount.compareTo(max) <= 0;
         } catch (Exception e) {
+            log.warn("Failed to parse amount range rule: {}", ruleExpr, e);
             return false;
         }
     }
